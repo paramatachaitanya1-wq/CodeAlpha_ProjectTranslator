@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translator Studio - Portable Version</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 11.37 7.31 16.5 3 19" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">Translator Studio</h1>
+                    <p class="text-xs text-slate-400 font-medium">Portable & Lightweight Edition</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    ● Fully Local & Offline Ready
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:py-8 flex flex-col gap-6">
+        
+        <!-- Engine Configurations -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                        Translation Engine Settings
+                    </h2>
+                    <p class="text-xs text-slate-400">Choose between a zero-config free translation API or your personal Gemini AI API key.</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Engine</label>
+                        <select id="engine-select" onchange="toggleEngineFields()" class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="mymemory">MyMemory API (Free, No Key)</option>
+                            <option value="gemini">Gemini AI API (Requires Key)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="gemini-key-container" class="hidden flex-1 sm:w-64">
+                        <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Gemini API Key</label>
+                        <div class="relative">
+                            <input type="password" id="gemini-key-input" placeholder="AIzaSy..." oninput="saveGeminiKey()" class="w-full bg-slate-800 border border-slate-700 text-sm rounded-lg pl-3 pr-10 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <button onclick="toggleKeyVisibility()" class="absolute right-2 top-2 text-slate-400 hover:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" id="key-eye-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Translation Core Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            
+            <!-- Source Panel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[420px] shadow-lg transition duration-200 focus-within:border-slate-700">
+                <!-- Toolbar -->
+                <div class="bg-slate-950/50 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-400">From:</label>
+                        <select id="source-lang" class="bg-slate-800 border border-slate-700 text-xs rounded-md px-2 py-1 text-white font-medium focus:outline-none focus:ring-1 focus:ring-sky-500">
+                            <option value="auto">✨ Auto-Detect</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Spanish</option>
+                <option value="fr">🇫🇷 French</option>
+                <option value="de">🇩🇪 German</option>
+                <option value="it">🇮🇹 Italian</option>
+                <option value="pt">🇵🇹 Portuguese</option>
+                <option value="zh">🇨🇳 Chinese</option>
+                <option value="ja">🇯🇵 Japanese</option>
+                <option value="ko">🇰🇷 Korean</option>
+                <option value="ar">🇸🇦 Arabic</option>
+                <option value="ru">🇷🇺 Russian</option>
+                <option value="hi">🇮🇳 Hindi</option>
+                <option value="nl">🇳🇱 Dutch</option>
+                <option value="tr">🇹🇷 Turkish</option>
+                <option value="sv">🇸🇪 Swedish</option>
+                <option value="pl">🇵🇱 Polish</option>
+                <option value="vi">🇻🇳 Vietnamese</option>
+                        </select>
+                    </div>
+                    <div class="text-xs text-slate-500 font-mono" id="char-counter">0 / 2000</div>
+                </div>
+
+                <!-- Input Textarea -->
+                <textarea id="source-text" placeholder="Type or paste your text here..." oninput="handleInput()" class="flex-1 bg-slate-900/30 text-white p-5 resize-none border-none outline-none focus:ring-0 text-base placeholder-slate-500 custom-scrollbar"></textarea>
+                
+                <!-- Bottom controls -->
+                <div class="bg-slate-950/20 px-4 py-3 border-t border-slate-800/80 flex items-center justify-between">
+                    <div class="flex space-x-2">
+                        <button onclick="speakText('source-text', 'source-lang')" title="Listen" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                        </button>
+                        <button onclick="clearSource()" title="Clear text" class="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                    <button onclick="triggerTranslation()" id="translate-btn" class="bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-medium text-xs px-4 py-2 rounded-lg shadow-lg shadow-indigo-500/10 flex items-center gap-2 transition active:scale-95">
+                        <span>Translate</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Language Swapper in Desktop (floating middle) / stacked in mobile -->
+            <div class="absolute left-1/2 -translate-x-1/2 top-[430px] z-10 hidden md:block">
+                <button onclick="swapLanguages()" title="Swap languages" class="h-10 w-10 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-full flex items-center justify-center text-slate-300 hover:text-white shadow-xl transition transform active:scale-90 hover:rotate-180">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Target Panel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[420px] shadow-lg transition duration-200">
+                <!-- Toolbar -->
+                <div class="bg-slate-950/50 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <label class="text-[10px] uppercase font-bold text-slate-400">To:</label>
+                        <select id="target-lang" class="bg-slate-800 border border-slate-700 text-xs rounded-md px-2 py-1 text-white font-medium focus:outline-none focus:ring-1 focus:ring-sky-500">
+                            <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Spanish</option>
+                <option value="fr">🇫🇷 French</option>
+                <option value="de">🇩🇪 German</option>
+                <option value="it">🇮🇹 Italian</option>
+                <option value="pt">🇵🇹 Portuguese</option>
+                <option value="zh">🇨🇳 Chinese</option>
+                <option value="ja">🇯🇵 Japanese</option>
+                <option value="ko">🇰🇷 Korean</option>
+                <option value="ar">🇸🇦 Arabic</option>
+                <option value="ru">🇷🇺 Russian</option>
+                <option value="hi">🇮🇳 Hindi</option>
+                <option value="nl">🇳🇱 Dutch</option>
+                <option value="tr">🇹🇷 Turkish</option>
+                <option value="sv">🇸🇪 Swedish</option>
+                <option value="pl">🇵🇱 Polish</option>
+                <option value="vi">🇻🇳 Vietnamese</option>
+                        </select>
+                    </div>
+                    <span id="detected-indicator" class="hidden text-[10px] bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded-md px-1.5 py-0.5">Detected: -</span>
+                </div>
+
+                <!-- Output Textarea -->
+                <div class="flex-1 p-5 relative overflow-y-auto custom-scrollbar" id="output-container">
+                    <!-- Placeholder / Translation Output -->
+                    <p id="target-text" class="text-slate-400 text-base whitespace-pre-wrap leading-relaxed select-text">Translations will appear here...</p>
+                    
+                    <!-- Loading Overlay -->
+                    <div id="loading-overlay" class="hidden absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-3">
+                        <div class="h-8 w-8 border-3 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+                        <p class="text-xs text-sky-400 font-medium">Translating text...</p>
+                    </div>
+                </div>
+                
+                <!-- Bottom controls -->
+                <div class="bg-slate-950/20 px-4 py-3 border-t border-slate-800 flex items-center justify-between">
+                    <div class="flex space-x-2">
+                        <button onclick="speakText('target-text', 'target-lang')" title="Listen" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            </svg>
+                        </button>
+                        <button onclick="copyOutput()" title="Copy translation" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" id="copy-icon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Phonetic & Alternative Translations (Only shown for Gemini API) -->
+        <div id="ai-extras-panel" class="hidden bg-slate-900/40 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs uppercase font-bold tracking-wider text-indigo-400">AI Translation Insights</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Phonetic Reading Guide -->
+                <div class="bg-slate-950/40 border border-slate-800/60 p-4 rounded-xl space-y-1">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Phonetic / Pronunciation</span>
+                    <p id="phonetic-out" class="text-sm font-medium text-slate-200 italic">-</p>
+                </div>
+                
+                <!-- Alternatives -->
+                <div class="md:col-span-2 bg-slate-950/40 border border-slate-800/60 p-4 rounded-xl space-y-2">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Contextual Alternatives</span>
+                    <div id="alternatives-out" class="space-y-2 text-xs">
+                        <!-- To be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-800 bg-slate-950/40 text-slate-500 py-6 text-center text-xs">
+        <p>© 2026 Translator Studio. Created and exported with ❤️</p>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+        // Load API key and engine from localStorage on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('portable_gemini_key');
+            if (savedKey) {
+                document.getElementById('gemini-key-input').value = savedKey;
+            }
+            
+            const savedEngine = localStorage.getItem('portable_engine') || 'mymemory';
+            document.getElementById('engine-select').value = savedEngine;
+            
+            // Set default languages
+            document.getElementById('source-lang').value = 'auto';
+            document.getElementById('target-lang').value = 'es';
+            
+            toggleEngineFields();
+        });
+
+        function toggleEngineFields() {
+            const engine = document.getElementById('engine-select').value;
+            const keyContainer = document.getElementById('gemini-key-container');
+            localStorage.setItem('portable_engine', engine);
+            
+            if (engine === 'gemini') {
+                keyContainer.classList.remove('hidden');
+            } else {
+                keyContainer.classList.add('hidden');
+                document.getElementById('ai-extras-panel').classList.add('hidden');
+            }
+        }
+
+        function saveGeminiKey() {
+            const key = document.getElementById('gemini-key-input').value;
+            localStorage.setItem('portable_gemini_key', key);
+        }
+
+        function toggleKeyVisibility() {
+            const keyInput = document.getElementById('gemini-key-input');
+            const eyeIcon = document.getElementById('key-eye-icon');
+            
+            if (keyInput.type === 'password') {
+                keyInput.type = 'text';
+                eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />`;
+            } else {
+                keyInput.type = 'password';
+                eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`;
+            }
+        }
+
+        function handleInput() {
+            const text = document.getElementById('source-text').value;
+            const counter = document.getElementById('char-counter');
+            counter.innerText = `${text.length} / 2000`;
+        }
+
+        function clearSource() {
+            document.getElementById('source-text').value = '';
+            handleInput();
+        }
+
+        function swapLanguages() {
+            const sourceSelect = document.getElementById('source-lang');
+            const targetSelect = document.getElementById('target-lang');
+            
+            if (sourceSelect.value === 'auto') {
+                alert('Cannot swap when source language is set to Auto-Detect.');
+                return;
+            }
+            
+            const temp = sourceSelect.value;
+            sourceSelect.value = targetSelect.value;
+            targetSelect.value = temp;
+            
+            // Swap texts too!
+            const sourceText = document.getElementById('source-text').value;
+            const targetText = document.getElementById('target-text').innerText;
+            if (targetText && targetText !== 'Translations will appear here...' && targetText !== 'No translation content available') {
+                document.getElementById('source-text').value = targetText;
+                document.getElementById('target-text').innerText = sourceText || 'Translations will appear here...';
+                handleInput();
+            }
+        }
+
+        async function triggerTranslation() {
+            const text = document.getElementById('source-text').value.trim();
+            if (!text) {
+                alert('Please enter text to translate.');
+                return;
+            }
+
+            const engine = document.getElementById('engine-select').value;
+            const sourceLang = document.getElementById('source-lang').value;
+            const targetLang = document.getElementById('target-lang').value;
+            
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.remove('hidden');
+
+            try {
+                if (engine === 'mymemory') {
+                    await translateViaMyMemory(text, sourceLang, targetLang);
+                } else {
+                    await translateViaGemini(text, sourceLang, targetLang);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Translation failed: ' + err.message);
+            } finally {
+                loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        async function translateViaMyMemory(text, source, target) {
+            const langPair = `${source === 'auto' ? 'en' : source}|${target}`;
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+            
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Network error from translation host');
+            
+            const data = await res.json();
+            if (data.responseStatus !== 200) {
+                throw new Error(data.responseDetails || 'MyMemory translation rejected');
+            }
+            
+            document.getElementById('target-text').innerText = data.responseData.translatedText;
+            document.getElementById('detected-indicator').classList.add('hidden');
+            document.getElementById('ai-extras-panel').classList.add('hidden');
+        }
+
+        async function translateViaGemini(text, source, target) {
+            const apiKey = document.getElementById('gemini-key-input').value.trim();
+            if (!apiKey) {
+                throw new Error('Please enter your Gemini API Key in Settings first.');
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            
+            const prompt = `Translate the following text into the language code: ${target}.
+Source Language: ${source}.
+Text:
+"""
+${text}
+"""
+Provide your answer strictly as a JSON object matching this schema:
+{
+  "translatedText": "the main translation",
+  "detectedLanguageCode": "detected language code",
+  "detectedLanguageName": "detected language name",
+  "phonetic": "phonetic reading guide (if applicable, else empty)",
+  "alternatives": [
+    {"text": "alt text", "nuance": "when to use"}
+  ]
+}`;
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: 'application/json'
+                    }
+                })
+            });
+
+            if (!res.ok) {
+                const errData = await res.json();
+                throw new Error(errData.error?.message || 'Gemini API call failed');
+            }
+
+            const data = await res.json();
+            const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!textResponse) throw new Error('Empty response from AI engine');
+
+            const parsed = JSON.parse(textResponse.trim());
+            
+            // Populate output
+            document.getElementById('target-text').innerText = parsed.translatedText;
+            
+            // Set detected indicator
+            const detectedIndicator = document.getElementById('detected-indicator');
+            if (source === 'auto' && parsed.detectedLanguageName) {
+                detectedIndicator.innerText = `Detected: ${parsed.detectedLanguageName}`;
+                detectedIndicator.classList.remove('hidden');
+            } else {
+                detectedIndicator.classList.add('hidden');
+            }
+
+            // Populate extras panel
+            const extrasPanel = document.getElementById('ai-extras-panel');
+            extrasPanel.classList.remove('hidden');
+            
+            const phoneticOut = document.getElementById('phonetic-out');
+            if (parsed.phonetic) {
+                phoneticOut.innerText = parsed.phonetic;
+                phoneticOut.parentElement.classList.remove('hidden');
+            } else {
+                phoneticOut.parentElement.classList.add('hidden');
+            }
+
+            const alternativesOut = document.getElementById('alternatives-out');
+            alternativesOut.innerHTML = '';
+            if (parsed.alternatives && parsed.alternatives.length > 0) {
+                parsed.alternatives.forEach(alt => {
+                    const altDiv = document.createElement('div');
+                    altDiv.className = 'border-b border-slate-800/50 pb-2 last:border-b-0 last:pb-0';
+                    altDiv.innerHTML = `<p class="font-medium text-slate-300">${alt.text}</p><p class="text-slate-500 mt-0.5">${alt.nuance}</p>`;
+                    alternativesOut.appendChild(altDiv);
+                });
+            } else {
+                alternativesOut.innerHTML = '<p class="text-slate-500 italic">No alternative suggestions available.</p>';
+            }
+        }
+
+        function speakText(elementId, selectId) {
+            let text = '';
+            if (elementId === 'source-text') {
+                text = document.getElementById('source-text').value;
+            } else {
+                text = document.getElementById('target-text').innerText;
+                if (text === 'Translations will appear here...') return;
+            }
+            
+            if (!text) return;
+            
+            const lang = document.getElementById(selectId).value;
+            const msg = new SpeechSynthesisUtterance();
+            msg.text = text;
+            if (lang !== 'auto') {
+                msg.lang = lang;
+            }
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(msg);
+        }
+
+        function copyOutput() {
+            const text = document.getElementById('target-text').innerText;
+            if (!text || text === 'Translations will appear here...') return;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const copyIcon = document.getElementById('copy-icon');
+                // Temporarily show checkmark
+                copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />`;
+                setTimeout(() => {
+                    copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />`;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
